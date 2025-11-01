@@ -1,0 +1,47 @@
+version: '3.8'
+services:
+  postgres:
+    image: postgres:13
+    environment:
+      POSTGRES_DB: naruto_db
+      POSTGRES_USER: ninja
+      POSTGRES_PASSWORD: chakra123
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - naruto-network
+
+  backend:
+    build: 
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_USERNAME=ninja
+      - DB_PASSWORD=chakra123
+      - DB_DATABASE=naruto_db
+    depends_on:
+      - postgres
+    networks:
+      - naruto-network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - naruto-network
+
+volumes:
+  postgres_data:
+
+networks:
+  naruto-network:
+    driver: bridge

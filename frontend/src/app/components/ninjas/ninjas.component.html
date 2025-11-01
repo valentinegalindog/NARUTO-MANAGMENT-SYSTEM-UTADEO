@@ -1,0 +1,117 @@
+<div class="ninjas-container">
+  <h2>👥 Gestión de Ninjas</h2>
+  
+  <!-- Formulario para crear ninja -->
+  <div class="form-section">
+    <h3>{{ editingNinja ? 'Editar' : 'Registrar' }} Ninja</h3>
+    <form (ngSubmit)="onSubmit()" #ninjaForm="ngForm">
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="nombre">Nombre</label>
+          <input type="text" id="nombre" [(ngModel)]="ninjaFormData.nombre" name="nombre" placeholder="Ej: Naruto Uzumaki" required>
+        </div>
+        
+        <div class="form-group">
+          <label for="rango">Rango</label>
+          <select id="rango" [(ngModel)]="ninjaFormData.rango" name="rango" required>
+            <option value="">Seleccionar rango</option>
+            <option value="Genin">Genin</option>
+            <option value="Chūnin">Chūnin</option>
+            <option value="Jōnin">Jōnin</option>
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label for="ataque">Ataque (0-100)</label>
+          <input type="number" id="ataque" [(ngModel)]="ninjaFormData.ataque" name="ataque" 
+                 min="0" max="100" required>
+        </div>
+        
+        <div class="form-group">
+          <label for="defensa">Defensa (0-100)</label>
+          <input type="number" id="defensa" [(ngModel)]="ninjaFormData.defensa" name="defensa" 
+                 min="0" max="100" required>
+        </div>
+        
+        <div class="form-group">
+          <label for="chakra">Chakra (0-100)</label>
+          <input type="number" id="chakra" [(ngModel)]="ninjaFormData.chakra" name="chakra" 
+                 min="0" max="100" required>
+        </div>
+        
+        <div class="form-group">
+          <label for="aldea_id">ID Aldea</label>
+          <input type="number" id="aldea_id" [(ngModel)]="ninjaFormData.aldea_id" name="aldea_id" 
+                 placeholder="1-Konoha, 2-Suna, etc." required>
+        </div>
+      </div>
+      
+      <div class="form-actions">
+        <button type="submit" class="btn-primary" [disabled]="!ninjaForm.valid">
+          {{ editingNinja ? '🔄 Actualizar' : '✨ Registrar' }} Ninja
+        </button>
+        <button type="button" class="btn-secondary" *ngIf="editingNinja" (click)="cancelEdit()">❌ Cancelar</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Lista de ninjas -->
+  <div class="list-section">
+    <h3>Lista de Ninjas</h3>
+    <div *ngIf="loading" class="loading">🔄 Cargando ninjas...</div>
+    
+    <div class="ninjas-grid">
+      <div *ngFor="let ninja of ninjas" class="ninja-card" [class]="'rango-' + ninja.rango.toLowerCase()">
+        <div class="ninja-header">
+          <h4>{{ ninja.nombre }}</h4>
+          <span class="rango-badge">{{ ninja.rango }}</span>
+        </div>
+        
+        <div class="ninja-stats">
+          <div class="stat">
+            <span class="stat-icon">⚔️</span>
+            <span class="stat-value">{{ ninja.ataque }}</span>
+            <span class="stat-label">Ataque</span>
+          </div>
+          <div class="stat">
+            <span class="stat-icon">🛡️</span>
+            <span class="stat-value">{{ ninja.defensa }}</span>
+            <span class="stat-label">Defensa</span>
+          </div>
+          <div class="stat">
+            <span class="stat-icon">💫</span>
+            <span class="stat-value">{{ ninja.chakra }}</span>
+            <span class="stat-label">Chakra</span>
+          </div>
+        </div>
+        
+        <div class="ninja-info">
+          <div class="info-item">
+            <span class="info-icon">🏠</span>
+            <span class="info-text">{{ ninja.aldea?.nombre || 'Sin aldea' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-icon">🌀</span>
+            <span class="info-text">{{ ninja.jutsus?.length || 0 }} jutsus aprendidos</span>
+          </div>
+          <div class="info-item">
+            <span class="info-icon">🎯</span>
+            <span class="info-text">
+              {{ getMisionesCompletadas(ninja) }} misiones completadas
+            </span>
+          </div>
+        </div>
+        
+        <div class="ninja-actions">
+          <button (click)="editNinja(ninja)" class="btn-edit">✏️ Editar</button>
+          <button (click)="deleteNinja(ninja.id)" class="btn-danger">🗑️ Eliminar</button>
+        </div>
+      </div>
+    </div>
+    
+    <div *ngIf="ninjas.length === 0 && !loading" class="empty-state">
+      <p>No hay ninjas registrados todavía.</p>
+      <p>¡Registra el primer ninja usando el formulario arriba!</p>
+    </div>
+  </div>
+</div>

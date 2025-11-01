@@ -1,0 +1,135 @@
+<div class="reportes-container">
+  <h2>📊 Reportes del Sistema</h2>
+  
+  <div class="reportes-grid">
+    <!-- Reporte de Ninjas -->
+    <div class="reporte-card">
+      <div class="reporte-header">
+        <h3>👥 Reporte de Ninjas</h3>
+        <button (click)="generarReporteNinjas()" [disabled]="cargandoNinjas" class="btn-refresh">
+          {{ cargandoNinjas ? '🔄 Generando...' : '🔄 Actualizar' }}
+        </button>
+      </div>
+      
+      <div *ngIf="reporteNinjas" class="reporte-content">
+        <div class="estadisticas-grid">
+          <div class="estadistica total">
+            <span class="valor">{{ reporteNinjas.totalNinjas }}</span>
+            <span class="label">Total Ninjas</span>
+          </div>
+          <div class="estadistica" *ngFor="let rango of obtenerRangosNinjas()">
+            <span class="valor">{{ reporteNinjas.ninjasPorRango[rango] || 0 }}</span>
+            <span class="label">{{ rango }}</span>
+          </div>
+        </div>
+        
+        <div class="detalles-section">
+          <h4>📋 Detalles de Ninjas</h4>
+          <div class="detalles-list">
+            <div *ngFor="let ninja of reporteNinjas.datos" class="detalle-item">
+              <div class="detalle-header">
+                <span class="ninja-name">{{ ninja.nombre }}</span>
+                <span class="ninja-rango rango-{{ ninja.rango.toLowerCase() }}">{{ ninja.rango }}</span>
+              </div>
+              <div class="detalle-stats">
+                <div class="stat-pair">
+                  <span class="stat">⚔️ {{ ninja.estadisticas.ataque }}</span>
+                  <span class="stat">🛡️ {{ ninja.estadisticas.defensa }}</span>
+                  <span class="stat">💫 {{ ninja.estadisticas.chakra }}</span>
+                </div>
+                <div class="stat-pair">
+                  <span class="stat">🌀 {{ ninja.totalJutsus }} jutsus</span>
+                  <span class="stat">✅ {{ ninja.misionesCompletadas }} misiones</span>
+                  <span class="stat">🏠 {{ ninja.aldea }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="reporte-footer">
+          <span class="fecha">Generado: {{ reporteNinjas.fechaGeneracion | date:'medium' }}</span>
+        </div>
+      </div>
+      
+      <div *ngIf="!reporteNinjas && !cargandoNinjas" class="no-data">
+        <p>No hay datos para mostrar</p>
+        <button (click)="generarReporteNinjas()" class="btn-primary">
+          📊 Generar Reporte
+        </button>
+      </div>
+    </div>
+
+    <!-- Reporte de Misiones -->
+    <div class="reporte-card">
+      <div class="reporte-header">
+        <h3>🎯 Reporte de Misiones</h3>
+        <button (click)="generarReporteMisiones()" [disabled]="cargandoMisiones" class="btn-refresh">
+          {{ cargandoMisiones ? '🔄 Generando...' : '🔄 Actualizar' }}
+        </button>
+      </div>
+      
+      <div *ngIf="reporteMisiones" class="reporte-content">
+        <div class="estadisticas-grid">
+          <div class="estadistica total">
+            <span class="valor">{{ reporteMisiones.totalMisiones }}</span>
+            <span class="label">Total Misiones</span>
+          </div>
+          <div class="estadistica" *ngFor="let rango of obtenerRangosMisiones()">
+            <span class="valor">{{ reporteMisiones.misionesPorRango[rango] || 0 }}</span>
+            <span class="label">Rango {{ rango }}</span>
+          </div>
+        </div>
+        
+        <div class="detalles-section">
+          <h4>📋 Detalles de Misiones</h4>
+          <div class="detalles-list">
+            <div *ngFor="let mision of reporteMisiones.datos" class="detalle-item mision">
+              <div class="detalle-header">
+                <span class="mision-nombre">{{ mision.nombre }}</span>
+                <span class="mision-rango rango-{{ mision.rango.toLowerCase() }}">Rango {{ mision.rango }}</span>
+              </div>
+              
+              <div class="mision-info">
+                <div class="mision-stats">
+                  <span class="recompensa">💰 {{ mision.recompensa | currency }}</span>
+                  <span class="asignaciones">👥 {{ mision.totalAsignaciones }} asignaciones</span>
+                  <span class="completadas">✅ {{ mision.completadas }} completadas</span>
+                </div>
+                
+                <div class="mision-requisito">
+                  <strong>Requisito:</strong> {{ mision.requisito_rango }}
+                </div>
+                
+                <div *ngIf="mision.descripcion" class="mision-descripcion">
+                  {{ mision.descripcion }}
+                </div>
+              </div>
+              
+              <div class="ninjas-asignados" *ngIf="mision.ninjasAsignados.length > 0">
+                <strong>Ninjas Asignados:</strong>
+                <div class="ninjas-list">
+                  <span *ngFor="let asignacion of mision.ninjasAsignados" 
+                        [class]="'asignacion estado-' + asignacion.estado">
+                    {{ asignacion.ninja }} ({{ asignacion.estado }})
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="reporte-footer">
+          <span class="fecha">Generado: {{ reporteMisiones.fechaGeneracion | date:'medium' }}</span>
+        </div>
+      </div>
+      
+      <div *ngIf="!reporteMisiones && !cargandoMisiones" class="no-data">
+        <p>No hay datos para mostrar</p>
+        <button (click)="generarReporteMisiones()" class="btn-primary">
+          📊 Generar Reporte
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

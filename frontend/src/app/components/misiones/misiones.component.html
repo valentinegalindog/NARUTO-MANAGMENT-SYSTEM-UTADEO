@@ -1,0 +1,147 @@
+<div class="misiones-container">
+  <h2>🎯 Gestión de Misiones</h2>
+  
+  <!-- Formulario para crear misión -->
+  <div class="form-section">
+    <h3>Registrar Nueva Misión</h3>
+    <form (ngSubmit)="onSubmit()" #misionForm="ngForm">
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="nombre">Nombre de la Misión</label>
+          <input type="text" id="nombre" [(ngModel)]="misionFormData.nombre" name="nombre" 
+                 placeholder="Ej: Protección del Hokage" required>
+        </div>
+        
+        <div class="form-group">
+          <label for="rango">Rango de la Misión</label>
+          <select id="rango" [(ngModel)]="misionFormData.rango" name="rango" required>
+            <option value="">Seleccionar rango</option>
+            <option value="D">D - Fácil</option>
+            <option value="C">C - Normal</option>
+            <option value="B">B - Difícil</option>
+            <option value="A">A - Muy Difícil</option>
+            <option value="S">S - Leyenda</option>
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label for="recompensa">Recompensa (💰)</label>
+          <input type="number" id="recompensa" [(ngModel)]="misionFormData.recompensa" name="recompensa" 
+                 min="0" step="100" placeholder="0" required>
+        </div>
+        
+        <div class="form-group">
+          <label for="requisito_rango">Rango Requerido</label>
+          <select id="requisito_rango" [(ngModel)]="misionFormData.requisito_rango" name="requisito_rango" required>
+            <option value="">Seleccionar rango requerido</option>
+            <option value="Genin">Genin</option>
+            <option value="Chūnin">Chūnin</option>
+            <option value="Jōnin">Jōnin</option>
+          </select>
+        </div>
+        
+        <div class="form-group full-width">
+          <label for="descripcion">Descripción</label>
+          <textarea id="descripcion" [(ngModel)]="misionFormData.descripcion" name="descripcion" 
+                    rows="3" placeholder="Descripción detallada de la misión..."></textarea>
+        </div>
+      </div>
+      
+      <div class="form-actions">
+        <button type="submit" class="btn-primary" [disabled]="!misionForm.valid">
+          🎯 Crear Misión
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Asignación de misiones -->
+  <div class="asignacion-section" *ngIf="ninjas.length > 0">
+    <h3>⚡ Asignar Misión a Ninja</h3>
+    <div class="asignacion-form">
+      <div class="form-group">
+        <label for="misionSelect">Seleccionar Misión</label>
+        <select id="misionSelect" [(ngModel)]="asignacionData.misionId">
+          <option value="">Seleccionar misión</option>
+          <option *ngFor="let mision of misiones" [value]="mision.id">
+            {{ mision.nombre }} (Rango: {{ mision.rango }})
+          </option>
+        </select>
+      </div>
+      
+      <div class="form-group">
+        <label for="ninjaSelect">Seleccionar Ninja</label>
+        <select id="ninjaSelect" [(ngModel)]="asignacionData.ninjaId">
+          <option value="">Seleccionar ninja</option>
+          <option *ngFor="let ninja of ninjas" [value]="ninja.id">
+            {{ ninja.nombre }} ({{ ninja.rango }})
+          </option>
+        </select>
+      </div>
+      
+      <button (click)="asignarMision()" class="btn-asignar" 
+              [disabled]="!asignacionData.misionId || !asignacionData.ninjaId">
+        🎯 Asignar Misión
+      </button>
+    </div>
+  </div>
+
+  <!-- Lista de misiones -->
+  <div class="list-section">
+    <h3>📋 Lista de Misiones</h3>
+    <div *ngIf="loading" class="loading">🔄 Cargando misiones...</div>
+    
+    <div class="misiones-grid">
+      <div *ngFor="let mision of misiones" class="mision-card" [class]="'rango-' + mision.rango.toLowerCase()">
+        <div class="mision-header">
+          <div class="mision-title">
+            <h4>{{ mision.nombre }}</h4>
+            <span class="rango-badge">Rango {{ mision.rango }}</span>
+          </div>
+          <div class="mision-recompensa">
+            💰 {{ mision.recompensa | currency }}
+          </div>
+        </div>
+        
+        <div class="mision-info">
+          <div class="info-item">
+            <span class="info-label">Requisito:</span>
+            <span class="info-value">{{ mision.requisito_rango }}</span>
+          </div>
+          <div class="info-item" *ngIf="mision.descripcion">
+            <span class="info-label">Descripción:</span>
+            <span class="info-value">{{ mision.descripcion }}</span>
+          </div>
+        </div>
+        
+        <div class="mision-asignaciones">
+          <h5>👥 Ninjas Asignados ({{ mision.ninjasAsignados.length }})</h5>
+          <div *ngIf="mision.ninjasAsignados.length === 0" class="no-asignaciones">
+            No hay ninjas asignados a esta misión
+          </div>
+          <div *ngFor="let asignacion of mision.ninjasAsignados" class="asignacion-item">
+            <div class="asignacion-info">
+              <span class="ninja-name">{{ asignacion.ninja.nombre }}</span>
+              <span class="estado" [class]="'estado-' + asignacion.estado">
+                {{ asignacion.estado | titlecase }}
+              </span>
+            </div>
+            <div class="asignacion-actions">
+              <span class="fecha">{{ asignacion.fecha_asignacion | date:'short' }}</span>
+              <button *ngIf="asignacion.estado === 'asignada'" 
+                      (click)="completarMision(mision.id, asignacion.ninja.id)"
+                      class="btn-completar">
+                ✅ Completar
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div *ngIf="misiones.length === 0 && !loading" class="empty-state">
+      <p>No hay misiones registradas todavía.</p>
+      <p>¡Crea la primera misión usando el formulario arriba!</p>
+    </div>
+  </div>
+</div>
